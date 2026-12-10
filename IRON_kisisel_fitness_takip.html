@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>IRON | Kişisel Takip</title>
+<style>
+:root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--line:#292d36;--text:#f4f5f7;--muted:#9ba1ad;--red:#ef4444;--red2:#b91c1c;--green:#35c98a;--amber:#f6bd4b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 450px at 85% -10%,#3b1118 0%,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:1050px;margin:auto;padding:18px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 22px}.brand{font-weight:950;letter-spacing:3px;font-size:25px}.brand span{color:var(--red)}.date{color:var(--muted);font-size:13px;text-align:right}
+h1{font-size:26px;margin:4px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 9px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0}.nav button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:12px 6px;border-radius:13px;font-weight:700;cursor:pointer}.nav button.active{background:#351419;border-color:#85313b;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:linear-gradient(160deg,#191c22,#121419);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:13px;min-width:0}.stat{font-size:28px;font-weight:850;letter-spacing:-1px}.stat small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:10px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;min-width:0;background:#0e1014;border:1px solid #343944;color:var(--text);padding:12px;border-radius:11px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--red)}button{font:inherit}.btn{border:0;background:var(--red);color:white;padding:11px 15px;border-radius:11px;font-weight:800;cursor:pointer}.btn.secondary{background:#292d36;color:#f4f5f7}.btn.danger{background:#4a2025;color:#ffb7bd}.btn.full{width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.progress{height:9px;background:#2a2e37;border-radius:20px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--red2),#fb626b);border-radius:20px;width:0}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.item .meta{font-size:12px;color:var(--muted)}.item button{flex-shrink:0}.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:#2b2023;color:#ffb6bd}.empty{text-align:center;padding:22px;color:var(--muted);border:1px dashed #383d48;border-radius:12px}.metric{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.good{color:var(--green)}.bad{color:var(--amber)}.hidden{display:none!important}.section{animation:fade .18s ease}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+footer{color:#747b88;text-align:center;font-size:11px;margin-top:25px}.notice{padding:11px 13px;background:#20232b;border:1px solid var(--line);border-radius:12px;color:#c5cad3;font-size:12px;margin-bottom:13px}
+@media(max-width:650px){.app{padding:13px 12px 100px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.stat{font-size:23px}.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#101115ee;backdrop-filter:blur(15px);grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}.nav button{font-size:11px;padding:10px 2px}.nav button span{display:block;font-size:17px;margin-bottom:2px}.top{margin-bottom:14px}.formgrid{gap:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">IR<span>O</span>N</div><div class="small">KİŞİSEL GELİŞİM TAKİBİ</div></div><div class="date" id="todayLabel"></div></header>
+<nav class="nav" aria-label="Ana menü">
+<button class="active" data-tab="home"><span>⌂</span>Özet</button><button data-tab="food"><span>◉</span>Beslenme</button><button data-tab="training"><span>▣</span>Antrenman</button><button data-tab="sleep"><span>☾</span>Uyku</button><button data-tab="compare"><span>▤</span>Hedefler</button>
+</nav>
+<main>
+<section id="home" class="section">
+<div class="row"><div><h1>Günlük özet</h1><div class="muted small">Bugünkü ilerlemen tek ekranda.</div></div><span class="pill" id="dayPill">BUGÜN</span></div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><div class="small">Alınan kalori</div><div class="stat" id="homeKcal">0 <small>kcal</small></div><div class="progress"><span id="homeKcalBar"></span></div><div class="small" id="homeKcalSub">Hedefe göre</div></div>
+<div class="card"><div class="small">Protein</div><div class="stat" id="homeProtein">0 <small>g</small></div><div class="progress"><span id="homeProteinBar"></span></div><div class="small" id="homeProteinSub">Hedefe göre</div></div>
+<div class="card"><div class="small">Adım</div><div class="stat" id="homeSteps">0</div><div class="progress"><span id="homeStepsBar"></span></div><div class="small" id="homeStepsSub">Hedefe göre</div></div>
+<div class="card"><div class="small">Uyku</div><div class="stat" id="homeSleep">0 <small>saat</small></div><div class="progress"><span id="homeSleepBar"></span></div><div class="small" id="homeSleepSub">Hedefe göre</div></div>
+</div>
+<div class="card"><div class="row"><h2>Bugünkü antrenman</h2><button class="btn secondary" onclick="showTab('training')">Antrenman ekle</button></div><div id="homeWorkout" class="muted">Henüz kayıt yok.</div></div>
+<div class="card"><div class="row"><h2>Bugünkü beslenme</h2><button class="btn secondary" onclick="showTab('food')">Besin ekle</button></div><div id="homeFood" class="muted">Henüz kayıt yok.</div></div>
+</section>
+
+<section id="food" class="section hidden">
+<h1>Beslenme</h1><p class="muted small">Yediğin besini seç, gramajı gir; kalori ve protein otomatik hesaplansın.</p>
+<div class="card">
+<h2>Besin ekle</h2><div class="formgrid">
+<div class="field full"><label>Besin</label><select id="foodSelect"></select></div>
+<div class="field"><label>Miktar (gram)</label><input id="foodGrams" type="number" min="1" placeholder="Örn. 150"></div>
+<div class="field"><label>Öğün</label><select id="meal"><option>Kahvaltı</option><option>Öğle</option><option>Akşam</option><option>Ara öğün</option></select></div>
+<div class="field full"><div class="small" id="foodPreview">Besin seçip gramaj gir.</div></div>
+</div><div class="actions"><button class="btn full" id="addFood">Besini kaydet</button></div>
+</div>
+<div class="card"><div class="row"><h2>Bugünkü tüketim</h2><span class="pill" id="foodCount">0 kayıt</span></div><div class="grid"><div><div class="small">Toplam kalori</div><div class="stat" id="foodTotalKcal">0 <small>kcal</small></div></div><div><div class="small">Toplam protein</div><div class="stat" id="foodTotalProtein">0 <small>g</small></div></div></div><div id="foodList" style="margin-top:12px"></div></div>
+<div class="card"><h2>Özel besin ekle</h2><p class="small muted">Listede olmayan ürünü 100 gram değerleriyle ekleyebilirsin.</p><div class="formgrid"><div class="field full"><label>Besin adı</label><input id="customName" placeholder="Örn. Ev yapımı köfte"></div><div class="field"><label>Kalori / 100 g</label><input id="customKcal" type="number" min="0"></div><div class="field"><label>Protein / 100 g</label><input id="customProtein" type="number" min="0" step=".1"></div></div><div class="actions"><button class="btn secondary full" id="addCustom">Özel besini listeye ekle</button></div></div>
+</section>
+
+<section id="training" class="section hidden">
+<h1>Antrenman</h1><p class="muted small">Hareketlerini, setlerini, tekrarlarını, ağırlıklarını ve günlük adımını kaydet.</p>
+<div class="card"><h2>Hareket kaydı</h2><div class="formgrid">
+<div class="field full"><label>Egzersiz / hareket</label><input id="exercise" placeholder="Örn. Bench press"></div>
+<div class="field"><label>Set</label><input id="sets" type="number" min="0" placeholder="3"></div><div class="field"><label>Tekrar</label><input id="reps" type="number" min="0" placeholder="10"></div>
+<div class="field"><label>Ağırlık (kg)</label><input id="weight" type="number" min="0" step=".5" placeholder="20"></div><div class="field"><label>Süre (dakika, isteğe bağlı)</label><input id="duration" type="number" min="0" placeholder="0"></div>
+</div><div class="actions"><button class="btn full" id="addExercise">Hareketi kaydet</button></div></div>
+<div class="card"><h2>Günlük adım</h2><div class="formgrid"><div class="field"><label>Adım sayısı</label><input id="steps" type="number" min="0" placeholder="Örn. 8500"></div><div class="field"><label>Not (isteğe bağlı)</label><input id="stepNote" placeholder="Örn. İş günü"></div></div><div class="actions"><button class="btn full" id="saveSteps">Adımı kaydet</button></div></div>
+<div class="card"><div class="row"><h2>Bugünkü hareketler</h2><span class="pill" id="exerciseCount">0 hareket</span></div><div id="exerciseList"></div></div>
+</section>
+
+<section id="sleep" class="section hidden">
+<h1>Uyku</h1><p class="muted small">Her gün uyku süreni kaydet ve hedefinle karşılaştır.</p>
+<div class="card"><h2>Uyku kaydı</h2><div class="formgrid"><div class="field"><label>Uyunan saat</label><input id="sleepHours" type="number" min="0" max="24" step=".25" placeholder="7.5"></div><div class="field"><label>Uyku kalitesi</label><select id="sleepQuality"><option value="5">Çok iyi</option><option value="4">İyi</option><option value="3" selected>Orta</option><option value="2">Kötü</option><option value="1">Çok kötü</option></select></div><div class="field full"><label>Not (isteğe bağlı)</label><input id="sleepNote" placeholder="Örn. Geç uyudum"></div></div><div class="actions"><button class="btn full" id="saveSleep">Uykuyu kaydet</button></div></div>
+<div class="card"><h2>Bugünkü uyku</h2><div class="stat" id="sleepToday">0 <small>saat</small></div><div class="muted small" id="sleepQualityToday">Henüz kayıt yok.</div></div>
+<div class="card"><h2>Son 7 gün</h2><div id="sleepHistory"></div></div>
+</section>
+
+<section id="compare" class="section hidden">
+<h1>Hedefler ve karşılaştırma</h1><p class="muted small">Hedeflerini kendine göre ayarla. Günlük kayıtların burada otomatik karşılaştırılır.</p>
+<div class="card"><h2>Günlük hedeflerini düzenle</h2><div class="formgrid">
+<div class="field"><label>Kalori (kcal)</label><input id="targetKcal" type="number" min="0"></div><div class="field"><label>Protein (gram)</label><input id="targetProtein" type="number" min="0"></div>
+<div class="field"><label>Adım</label><input id="targetSteps" type="number" min="0"></div><div class="field"><label>Uyku (saat)</label><input id="targetSleep" type="number" min="0" max="24" step=".25"></div>
+</div><div class="actions"><button class="btn full" id="saveTargets">Hedefleri kaydet</button></div></div>
+<div class="card"><div class="row"><h2>Bugünün karşılaştırması</h2><span class="pill" id="compareDate"></span></div><div id="comparison"></div></div>
+<div class="card"><h2>Veri yedekleme</h2><p class="small muted">Kayıtlarını JSON dosyası olarak indir. Yeni cihazda aynı dosyayı geri yükleyebilirsin.</p><div class="actions"><button class="btn secondary" id="exportData">Yedeği indir</button><label class="btn secondary" for="importFile" style="cursor:pointer">Yedek yükle</label><input id="importFile" type="file" accept="application/json" class="hidden"></div><div class="small" id="backupMsg"></div></div>
+<div class="card"><h2>Verileri sıfırla</h2><p class="small muted">Tüm kayıtları ve özel besinleri bu tarayıcıdan siler.</p><button class="btn danger" id="resetData">Tüm verileri sil</button></div>
+</section>
+</main>
+<footer>IRON • Verilerin bu tarayıcıda saklanır. Düzenli yedek almayı unutma.</footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const defaultFoods=[
+['Yumurta',143,12.6],['Yumurta beyazı',52,10.9],['Tavuk göğsü (pişmiş)',165,31],['Hindi göğsü (pişmiş)',135,29],['Dana kıyma (pişmiş)',250,26],['Yağsız dana eti (pişmiş)',217,26],['Ton balığı (suda)',116,26],['Somon',208,20],['Sardalya',208,25],['Süt',61,3.2],['Yoğurt',61,3.5],['Süzme yoğurt',97,9],['Lor peyniri',90,17],['Beyaz peynir',260,14],['Kaşar peyniri',350,25],['Yulaf',389,16.9],['Pirinç (çiğ)',365,7.1],['Pirinç (haşlanmış)',130,2.7],['Bulgur (pişmiş)',83,3.1],['Makarna (pişmiş)',157,5.8],['Tam buğday ekmeği',247,13],['Beyaz ekmek',265,9],['Patates (haşlanmış)',87,1.9],['Tatlı patates',86,1.6],['Muz',89,1.1],['Elma',52,.3],['Portakal',47,.9],['Çilek',32,.7],['Badem',579,21],['Ceviz',654,15],['Fıstık ezmesi',588,25],['Zeytinyağı',884,0],['Avokado',160,2],['Nohut (haşlanmış)',164,8.9],['Mercimek (haşlanmış)',116,9],['Kuru fasulye (haşlanmış)',127,8.7],['Protein tozu',400,80]
+].map((x,i)=>({id:'f'+i,name:x[0],kcal:x[1],protein:x[2]}));
+const blank=()=>({foods:[],exercises:[],steps:null,sleep:null});
+let db;
+try{db=JSON.parse(localStorage.getItem('iron_tracker_v2'))||{days:{},customFoods:[],targets:{kcal:2600,protein:160,steps:8000,sleep:8}}}catch(e){db={days:{},customFoods:[],targets:{kcal:2600,protein:160,steps:8000,sleep:8}}}
+db.days ||= {};db.customFoods ||= [];db.targets ||= {kcal:2600,protein:160,steps:8000,sleep:8};
+const getDay=(date=today())=>db.days[date]||(db.days[date]=blank());
+const save=()=>{try{localStorage.setItem('iron_tracker_v2',JSON.stringify(db))}catch(e){alert('Tarayıcı depolaması dolu olabilir. Yedek alıp eski kayıtları kontrol et.')}};
+const num=(v)=>Number(v)||0,fmt=(v,d=0)=>Number(v||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
+const foods=()=>[...defaultFoods,...db.customFoods];
+function showTab(tab){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function totals(day=getDay()){return day.foods.reduce((a,f)=>({kcal:a.kcal+f.kcal,protein:a.protein+f.protein}),{kcal:0,protein:0})}
+function bar(id,val,target){$(id).style.width=(target>0?Math.min(100,val/target*100):0)+'%'}
+function renderHome(){const d=getDay(),t=totals(d),g=db.targets;
+$('homeKcal').innerHTML=`${fmt(t.kcal)} <small>kcal</small>`;$('homeProtein').innerHTML=`${fmt(t.protein,1)} <small>g</small>`;$('homeSteps').textContent=fmt(d.steps||0);$('homeSleep').innerHTML=`${fmt(d.sleep?.hours||0,2)} <small>saat</small>`;
+bar('homeKcalBar',t.kcal,g.kcal);bar('homeProteinBar',t.protein,g.protein);bar('homeStepsBar',d.steps||0,g.steps);bar('homeSleepBar',d.sleep?.hours||0,g.sleep);
+$('homeKcalSub').textContent=`Hedef ${fmt(g.kcal)} kcal`;$('homeProteinSub').textContent=`Hedef ${fmt(g.protein)} g`;$('homeStepsSub').textContent=`Hedef ${fmt(g.steps)} adım`;$('homeSleepSub').textContent=`Hedef ${fmt(g.sleep,2)} saat`;
+$('homeWorkout').textContent=d.exercises.length?d.exercises.map(x=>x.name).join(' • '):'Henüz kayıt yok.';
+$('homeFood').textContent=d.foods.length?`${d.foods.length} besin kaydı • ${fmt(t.kcal)} kcal • ${fmt(t.protein,1)} g protein`:'Henüz kayıt yok.'}
+function renderFood(){const d=getDay(),t=totals(d);$('foodTotalKcal').innerHTML=`${fmt(t.kcal)} <small>kcal</small>`;$('foodTotalProtein').innerHTML=`${fmt(t.protein,1)} <small>g</small>`;$('foodCount').textContent=d.foods.length+' kayıt';
+$('foodList').innerHTML=d.foods.length?d.foods.map((f,i)=>`<div class="item"><div><strong>${esc(f.name)} <span class="small">(${fmt(f.grams)} g)</span></strong><div class="meta">${esc(f.meal)} • ${fmt(f.kcal)} kcal • ${fmt(f.protein,1)} g protein</div></div><button class="btn danger" data-del-food="${i}">Sil</button></div>`).join(''):'<div class="empty">Bugün henüz besin eklemedin.</div>';
+document.querySelectorAll('[data-del-food]').forEach(b=>b.onclick=()=>{d.foods.splice(+b.dataset.delFood,1);save();render()})}
+function renderTraining(){const d=getDay();$('steps').value=d.steps??'';$('stepNote').value=d.stepNote||'';$('exerciseCount').textContent=d.exercises.length+' hareket';
+$('exerciseList').innerHTML=d.exercises.length?d.exercises.map((x,i)=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="meta">${x.sets||0} set × ${x.reps||0} tekrar • ${fmt(x.weight,1)} kg ${x.duration?`• ${x.duration} dk`:''}</div></div><button class="btn danger" data-del-ex="${i}">Sil</button></div>`).join(''):'<div class="empty">Bugün henüz hareket kaydetmedin.</div>';
+document.querySelectorAll('[data-del-ex]').forEach(b=>b.onclick=()=>{d.exercises.splice(+b.dataset.delEx,1);save();render()})}
+function renderSleep(){const d=getDay();$('sleepToday').innerHTML=`${fmt(d.sleep?.hours||0,2)} <small>saat</small>`;$('sleepQualityToday').textContent=d.sleep?`Kalite: ${['','Çok kötü','Kötü','Orta','İyi','Çok iyi'][d.sleep.quality]}${d.sleep.note?' • '+d.sleep.note:''}`:'Henüz kayıt yok.';
+const days=Array.from({length:7},(_,i)=>{let dt=new Date();dt.setDate(dt.getDate()-i);return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`}).reverse();
+$('sleepHistory').innerHTML=days.map(date=>{const x=db.days[date]?.sleep;return `<div class="metric"><span>${date===today()?'Bugün':new Date(date+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'})}</span><strong>${x?fmt(x.hours,2)+' saat':'—'}</strong></div>`}).join('')}
+function renderCompare(){const d=getDay(),t=totals(d),g=db.targets;const vals=[['Kalori',t.kcal,g.kcal,'kcal',false],['Protein',t.protein,g.protein,'g',true],['Adım',d.steps||0,g.steps,'adım',true],['Uyku',d.sleep?.hours||0,g.sleep,'saat',true]];
+$('compareDate').textContent=new Date().toLocaleDateString('tr-TR');$('comparison').innerHTML=vals.map(([name,v,target,unit,atLeast])=>{let diff=target-v,ok=atLeast?diff<=0:diff>=0;let status=atLeast?(diff<=0?'Hedef tamamlandı':`${fmt(diff,1)} ${unit} eksik`):(diff>=0?`${fmt(diff,1)} ${unit} kaldı`:`${fmt(-diff,1)} ${unit} fazla`);return `<div class="metric"><div><strong>${name}</strong><div class="small">${fmt(v,1)} / ${fmt(target,1)} ${unit}</div><div class="progress"><span style="width:${target>0?Math.min(100,v/target*100):0}%"></span></div></div><strong class="${ok?'good':'bad'}">${status}</strong></div>`}).join('');
+$('targetKcal').value=g.kcal;$('targetProtein').value=g.protein;$('targetSteps').value=g.steps;$('targetSleep').value=g.sleep}
+function render(){renderHome();renderFood();renderTraining();renderSleep();renderCompare()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function populateFoods(){const sel=$('foodSelect');sel.innerHTML=foods().map(f=>`<option value="${esc(f.id)}">${esc(f.name)} — ${fmt(f.kcal)} kcal / 100 g</option>`).join('');previewFood()}
+function previewFood(){const f=foods().find(x=>x.id===$('foodSelect').value),g=num($('foodGrams').value);$('foodPreview').textContent=f?`${g?fmt(f.kcal*g/100)+' kcal • '+fmt(f.protein*g/100,1)+' g protein':'100 g için '+fmt(f.kcal)+' kcal • '+fmt(f.protein,1)+' g protein'}`:'Besin seç.'}
+$('foodSelect').onchange=previewFood;$('foodGrams').oninput=previewFood;
+$('addFood').onclick=()=>{const f=foods().find(x=>x.id===$('foodSelect').value),grams=num($('foodGrams').value);if(!f||grams<=0)return alert('Besin seç ve 0’dan büyük gramaj gir.');getDay().foods.push({name:f.name,grams,meal:$('meal').value,kcal:Math.round(f.kcal*grams/100*10)/10,protein:Math.round(f.protein*grams/100*10)/10});$('foodGrams').value='';save();render()};
+$('addCustom').onclick=()=>{const name=$('customName').value.trim(),kcal=num($('customKcal').value),protein=num($('customProtein').value);if(!name||!$('customKcal').value||!$('customProtein').value||kcal<0||protein<0)return alert('Besin adı, kalori ve protein değerlerini gir.');db.customFoods.push({id:'c'+Date.now(),name,kcal,protein});$('customName').value=$('customKcal').value=$('customProtein').value='';populateFoods();save();alert('Özel besin listeye eklendi.')};
+$('addExercise').onclick=()=>{const name=$('exercise').value.trim();if(!name)return alert('Hareket adını gir.');getDay().exercises.push({name,sets:num($('sets').value),reps:num($('reps').value),weight:num($('weight').value),duration:num($('duration').value)});['exercise','sets','reps','weight','duration'].forEach(id=>$(id).value='');save();render()};
+$('saveSteps').onclick=()=>{const v=$('steps').value;if(v===''||num(v)<0)return alert('Geçerli adım sayısı gir.');getDay().steps=num(v);getDay().stepNote=$('stepNote').value.trim();save();render()};
+$('saveSleep').onclick=()=>{const h=$('sleepHours').value;if(h===''||num(h)<0||num(h)>24)return alert('0 ile 24 arasında uyku süresi gir.');getDay().sleep={hours:num(h),quality:num($('sleepQuality').value),note:$('sleepNote').value.trim()};$('sleepHours').value='';$('sleepNote').value='';save();render()};
+$('saveTargets').onclick=()=>{const vals={kcal:num($('targetKcal').value),protein:num($('targetProtein').value),steps:num($('targetSteps').value),sleep:num($('targetSleep').value)};if(Object.values(vals).some(v=>v<=0))return alert('Tüm hedefler 0’dan büyük olmalı.');db.targets=vals;save();render();alert('Hedeflerin kaydedildi.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='iron-yedek-'+today()+'.json';a.click();URL.revokeObjectURL(url);$('backupMsg').textContent='Yedek dosyası indirildi.'};
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(!obj||typeof obj!=='object'||!obj.days||!obj.targets)throw Error();if(!confirm('Mevcut kayıtlar yedekteki kayıtlarla değiştirilsin mi?'))return;db=obj;db.customFoods||=[];save();populateFoods();render();$('backupMsg').textContent='Yedek başarıyla yüklendi.'}catch(err){alert('Bu dosya geçerli bir IRON yedeği değil.')}e.target.value=''};
+$('resetData').onclick=()=>{if(confirm('Bütün kayıtlar kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')){db={days:{},customFoods:[],targets:{kcal:2600,protein:160,steps:8000,sleep:8}};save();populateFoods();render();alert('Kayıtlar silindi.')}};
+$('todayLabel').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+populateFoods();render();
+</script>
+</body>
+</html>
